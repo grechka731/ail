@@ -169,6 +169,8 @@ Token Lexer::nextToken() {
         return scanNumLiteral();
     if (symbol == '"')
         return scanStrLiteral();
+    if (symbol == '\'')
+        return scanCharLiteral();
 
     return scanSymbol();
 }
