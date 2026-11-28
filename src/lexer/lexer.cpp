@@ -36,7 +36,7 @@ inline Token Lexer::scanSection() {
         }
 
         if (word == "LOGIC")
-            return { TokenEnum::AT_LOGIC, position, word.substr(1, word.size() - 1) };
+            return {TokenEnum::AT_LOGIC, position, word.substr(1, word.size() - 1)};
     }
 }
 
@@ -96,6 +96,29 @@ inline Token Lexer::scanStrLiteral() {
 
     return {TokenEnum::STRING_LITERAL, token_position,
             std::string_view(_file).substr(_start, _currect - _start)};
+}
+
+inline Token Lexer::scanCharLiteral() {
+    Position token_position = position;
+    goNextSymbol();
+
+    if (_currect < _file.size() && getCurSymbol() == '\'') {
+        goNextSymbol();
+        if (_currect < _file.size() && getCurSymbol() != '\\') {
+            goNextSymbol();
+            goNextSymbol();
+
+            return {TokenEnum::CHAR_LITERAL, token_position,
+                    std::string_view(_file).substr(_start, _currect - _start)};
+        }
+
+        goNextSymbol();
+        goNextSymbol();
+        goNextSymbol();
+
+        return {TokenEnum::CHAR_LITERAL, token_position,
+                std::string_view(_file).substr(_start, _currect - _start)};
+    }
 }
 
 inline Token Lexer::scanSymbol() {
