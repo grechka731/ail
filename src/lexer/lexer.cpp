@@ -46,7 +46,7 @@ inline Token Lexer::scanIdentifier() {
     while (_currect < _file.size()) {
         symbol = getCurSymbol();
 
-        if (std::isalnum(symbol) || symbol == '_') {
+        if (std::isalnum(static_cast<unsigned char>(symbol)) || symbol == '_') {
             goNextSymbol();
         } else {
             break;
@@ -64,9 +64,9 @@ inline Token Lexer::scanNumLiteral() {
     while (_currect < _file.size()) {
         symbol = getCurSymbol();
 
-        if (std::isdigit(symbol)) {
+        if (std::isdigit(static_cast<unsigned char>(symbol))) {
             goNextSymbol();
-        } else if ((symbol == '.') && !isFloat && std::isdigit(checkNextSymbol())) {
+        } else if ((symbol == '.') && !isFloat && std::isdigit(static_cast<unsigned char>(checkNextSymbol()))) {
             isFloat = true;
             goNextSymbol();
         } else {
@@ -128,10 +128,12 @@ inline Token Lexer::scanSymbol() {
 
 Token Lexer::stringToToken(std::string_view str) {
     static const std::unordered_map<std::string_view, TokenEnum> tokenMap{
-        {"let", LET}, {"fn", FN},    {"const", CONST}, {"true", TRUE}, {"false", FALSE},
+        {"let", LET},  {"fn", FN},    {"const", CONST}, {"true", TRUE}, {"false", FALSE},
 
-        {"+", PLUS},  {"-", MINUS},  {"*", STAR},      {"/", SLASH},   {"=", ASSIGN},
-        {"^", POW},   {"(", LPAREN}, {")", RPAREN},    {",", COMMA},   {"\n", NEWLINE}};
+        {"+", PLUS},   {"-", MINUS},  {"*", STAR},      {"/", SLASH},   {"=", ASSIGN},
+        {"**", POW},   {"(", LPAREN}, {")", RPAREN},    {",", COMMA},   {"\n", NEWLINE},
+        {"{", LBrace}, {"}", RBrace},
+    };
 
     Position token_position = position;
     token_position.column -= (_currect - _start);
@@ -141,7 +143,10 @@ Token Lexer::stringToToken(std::string_view str) {
         return {it->second, token_position, str};
     }
 
-    return {IDENTIFIER, token_position, str};
+    if (!(std::ispunct(static_cast<unsigned char>(str[0])))) {
+        return {IDENTIFIER, token_position, str};
+    }
+    return {UNKNOWN, token_position, str};
 }
 
 Token Lexer::nextToken() {
@@ -163,9 +168,9 @@ Token Lexer::nextToken() {
 
     if (symbol == '\0')
         return {END_OF_FILE, position, ""};
-    if (std::isalpha(symbol) || symbol == '_')
+    if (std::isalpha(static_cast<unsigned char>(symbol)) || symbol == '_')
         return scanIdentifier();
-    if (std::isdigit(symbol))
+    if (std::isdigit(static_cast<unsigned char>(symbol)))
         return scanNumLiteral();
     if (symbol == '"')
         return scanStrLiteral();

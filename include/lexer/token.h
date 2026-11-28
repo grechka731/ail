@@ -16,6 +16,8 @@ enum TokenEnum {
     // symbols
     LPAREN,
     RPAREN,
+    LBrace,
+    RBrace,
     COMMA,
     NEWLINE,
 

@@ -9,7 +9,7 @@ class Lexer {
     int _start = 0;
     int _currect = 0;
 
-    Position position{0, 1};
+    Position position{0, 0};
 
     std::string _file;
 
