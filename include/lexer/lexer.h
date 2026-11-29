@@ -1,13 +1,15 @@
 #pragma once
 #include "token.h"
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
 struct Token;
 
 class Lexer {
-    int _start = 0;
-    int _currect = 0;
+    size_t _start = 0;
+    size_t _currect = 0;
 
     Position position{0, 0};
 
@@ -16,7 +18,7 @@ class Lexer {
     char checkNextSymbol();
     void goNextSymbol();
     char getCurSymbol();
-    char getSymbol(int poition);
+    char getSymbol(size_t poition);
 
     inline void scanSpace();
     inline Token scanSection();

@@ -1,5 +1,6 @@
 #include "lexer/token.h"
 #include <cctype>
+#include <cstddef>
 #include <lexer/lexer.h>
 #include <string>
 #include <string_view>
@@ -16,7 +17,7 @@ void Lexer::goNextSymbol() {
 
 char Lexer::getCurSymbol() { return _currect < _file.size() ? _file[_currect] : '\0'; }
 
-char Lexer::getSymbol(int poition) { return poition < _file.size() ? _file[poition] : '\0'; }
+char Lexer::getSymbol(size_t poition) { return poition < _file.size() ? _file[poition] : '\0'; }
 
 inline void Lexer::scanSpace() {
     int symbol = getCurSymbol();
@@ -46,7 +47,7 @@ inline Token Lexer::scanIdentifier() {
     while (_currect < _file.size()) {
         symbol = getCurSymbol();
 
-        if (std::isalnum(static_cast<unsigned char>(symbol)) || symbol == '_') {
+        if (std::isalnum(symbol) || symbol == '_') {
             goNextSymbol();
         } else {
             break;
@@ -64,9 +65,9 @@ inline Token Lexer::scanNumLiteral() {
     while (_currect < _file.size()) {
         symbol = getCurSymbol();
 
-        if (std::isdigit(static_cast<unsigned char>(symbol))) {
+        if (std::isdigit(symbol)) {
             goNextSymbol();
-        } else if ((symbol == '.') && !isFloat && std::isdigit(static_cast<unsigned char>(checkNextSymbol()))) {
+        } else if ((symbol == '.') && !isFloat && std::isdigit(checkNextSymbol())) {
             isFloat = true;
             goNextSymbol();
         } else {
@@ -119,6 +120,7 @@ inline Token Lexer::scanCharLiteral() {
         return {TokenEnum::CHAR_LITERAL, token_position,
                 std::string_view(_file).substr(_start, _currect - _start)};
     }
+    return {UNKNOWN, token_position, ""};
 }
 
 inline Token Lexer::scanSymbol() {

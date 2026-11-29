@@ -39,7 +39,7 @@ Node* Parser::parseStatement() {
         advance();
 
         std::vector<std::string_view> param;
-        while (curToken.type != TokenEnum::NEWLINE) {
+        while (curToken.type != TokenEnum::LBrace && curToken.type != TokenEnum::END_OF_FILE) {
             if (curToken.type != TokenEnum::COMMA)
                 param.push_back(curToken.word);
             advance();
@@ -52,7 +52,7 @@ Node* Parser::parseStatement() {
                 break;
             else if (curToken.type == TokenEnum::NEWLINE) {
                 advance();
-                if (curToken.type == TokenEnum::NEWLINE) {
+                if (curToken.type == TokenEnum::RBrace) {
                     advance();
                     break;
                 } else
@@ -71,12 +71,12 @@ Node* Parser::parseStatement() {
 
 Node* Parser::parseValue() {
     if (curToken.type == TokenEnum::INT_LITERAL) {
-        int val;
+        int val = 0;
         std::from_chars(curToken.word.data(), curToken.word.data() + curToken.word.size(), val);
         advance();
         return new IntNode(val, 32);
     } else if (curToken.type == TokenEnum::FLOAT_LITERAL) {
-        float val;
+        float val = 0.0;
         std::from_chars(curToken.word.data(), curToken.word.data() + curToken.word.size(), val);
         advance();
         return new FloatNode(val, 32);

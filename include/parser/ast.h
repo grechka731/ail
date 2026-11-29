@@ -2,6 +2,7 @@
 
 #include "lexer/token.h"
 #include <cstdint>
+#include <locale>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -54,8 +55,8 @@ class IdentifierNode : public Node {
 
 class BinaryNode : public Node {
   public:
-    TokenEnum op;
     Node* leftOperand;
+    TokenEnum op;
     Node* rightOperand;
 
     BinaryNode(Node* left, TokenEnum op_char, Node* right)
@@ -100,4 +101,12 @@ class FnNode : public Node {
         for (size_t i = 0; i < body.size(); i++)
             delete body[i];
     }
+};
+
+class ErrNode : public Node {
+  public:
+    Position position;
+    char* msg;
+
+    ErrNode(Position position, char* msg) : position(position), msg(msg) {}
 };
