@@ -1,35 +1,40 @@
 #pragma once
 #include <vector>
 
-#include "lexer/lexer.h"
 #include "ast.h"
+#include "lexer/lexer.h"
 
-class Parser{
+class Parser {
     Lexer lexer;
     Token curToken;
     Token nextToken;
-    
+    std::vector<Node*> allocatedNodes;
+
+    template <typename T> T* create(T* nodePtr) {
+        allocatedNodes.push_back(nodePtr);
+        return nodePtr;
+    }
     void advance();
     Node* parseStatement();
-    
-    //value
+
+    // value
     Node* parseValue();
 
-    //lowest precedence + -  
+    // lowest precedence + -
     Node* parseLowPrecedenceOperators();
 
-    //medium precedence * / % 
+    // medium precedence * / %
     Node* parseMediumPrecedenceOperators();
 
-    //high precedence ** sqrt
+    // high precedence ** sqrt
     Node* parseHighPprecedenceOperators();
-    
-    //Highest precedence ()
-    Node* parseHighestPrecedenceOperators();
-    
-    public:
 
-    Parser(Lexer lex) : lexer(std::move(lex)) {} 
+    // Highest precedence ()
+    Node* parseHighestPrecedenceOperators();
+
+  public:
+    Parser(Lexer lex) : lexer(std::move(lex)) {}
+    ~Parser();
 
     std::vector<Node*> parse();
 };

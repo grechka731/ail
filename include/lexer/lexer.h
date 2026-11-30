@@ -33,4 +33,5 @@ class Lexer {
   public:
     explicit Lexer(std::string file) : _file(std::move(file)) {};
     Token nextToken();
+    Position getCurrentPosition(){return position;};
 };

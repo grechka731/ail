@@ -14,7 +14,7 @@ class Node {
 
 class IntNode : public Node {
   public:
-    uint64_t number;
+    int64_t number;
     uint8_t bits;
     IntNode(int value, uint8_t bits = 32) : number(value), bits(bits) {}
 };
@@ -50,7 +50,6 @@ class IdentifierNode : public Node {
 
     IdentifierNode(std::string_view name) : name(name) {}
 
-    ~IdentifierNode() override {}
 };
 
 class BinaryNode : public Node {
@@ -62,10 +61,7 @@ class BinaryNode : public Node {
     BinaryNode(Node* left, TokenEnum op_char, Node* right)
         : leftOperand(left), op(op_char), rightOperand(right) {}
 
-    ~BinaryNode() override {
-        delete leftOperand;
-        delete rightOperand;
-    }
+
 };
 
 class LetNode : public Node {
@@ -75,7 +71,6 @@ class LetNode : public Node {
 
     LetNode(std::string_view name, Node* value) : name(name), value(value) {}
 
-    ~LetNode() override { delete value; }
 };
 
 class ConstNode : public Node {
@@ -85,7 +80,6 @@ class ConstNode : public Node {
 
     ConstNode(std::string_view name, Node* value) : name(name), value(value) {}
 
-    ~ConstNode() override { delete value; }
 };
 
 class FnNode : public Node {
@@ -96,11 +90,6 @@ class FnNode : public Node {
 
     FnNode(std::string_view nameFn, std::vector<std::string_view> param, std::vector<Node*> body)
         : nameFn(nameFn), param(param), body(body) {};
-
-    ~FnNode() override {
-        for (size_t i = 0; i < body.size(); i++)
-            delete body[i];
-    }
 };
 
 class ErrNode : public Node {

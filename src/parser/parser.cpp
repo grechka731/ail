@@ -3,6 +3,7 @@
 #include "parser/ast.h"
 #include "parser/parser.h"
 #include <charconv>
+#include <cstddef>
 #include <string_view>
 
 void Parser::advance() {
@@ -21,7 +22,7 @@ Node* Parser::parseStatement() {
             advance();
             value = parseLowPrecedenceOperators();
         }
-        return new LetNode(name, value);
+        return create (new LetNode(name, value));
     } else if (curToken.type == TokenEnum::CONST) {
         advance();
         std::string_view name = curToken.word;
@@ -32,7 +33,7 @@ Node* Parser::parseStatement() {
             advance();
             value = parseLowPrecedenceOperators();
         }
-        return new ConstNode(name, value);
+        return create(new ConstNode(name, value));
     } else if (curToken.type == TokenEnum::FN) {
         advance();
         std::string_view nameFn = curToken.word;
@@ -61,11 +62,10 @@ Node* Parser::parseStatement() {
                 body.push_back(parseStatement());
             }
         }
-
-        return new FnNode(nameFn, param, body);
+        return create(new FnNode(nameFn, param, body));
     } else {
         Node* expr = parseLowPrecedenceOperators();
-        return expr;
+        return create(expr);
     }
 }
 
@@ -74,35 +74,35 @@ Node* Parser::parseValue() {
         int val = 0;
         std::from_chars(curToken.word.data(), curToken.word.data() + curToken.word.size(), val);
         advance();
-        return new IntNode(val, 32);
+        return create(new IntNode(val, 32));
     } else if (curToken.type == TokenEnum::FLOAT_LITERAL) {
         float val = 0.0;
         std::from_chars(curToken.word.data(), curToken.word.data() + curToken.word.size(), val);
         advance();
-        return new FloatNode(val, 32);
+        return create(new FloatNode(val, 32));
     } else if (curToken.type == TokenEnum::CHAR_LITERAL) {
         char ch = curToken.word.data()[1];
         advance();
-        return new CharNode(ch);
+        return create(new CharNode(ch));
     } else if (curToken.type == TokenEnum::TRUE) {
         advance();
-        return new BoolNode(true);
+        return create(new BoolNode(true));
     } else if (curToken.type == TokenEnum::FALSE) {
         advance();
-        return new BoolNode(false);
+        return create(new BoolNode(false));
     } else if (curToken.type == TokenEnum::STRING_LITERAL) {
         advance();
         std::string_view buffer = curToken.word.substr(1, curToken.word.size() - 2);
         advance();
-        return new StringLiteralNode(buffer);
+        return create(new StringLiteralNode(buffer));
     } else if (curToken.type == TokenEnum::IDENTIFIER) {
         std::string_view name = curToken.word;
         advance();
-        return new IdentifierNode(name);
+        return create(new IdentifierNode(name));
     }
 
     advance();
-    return nullptr;
+    return create(new ErrNode(lexer.getCurrentPosition(), "msg"));
 }
 
 Node* Parser::parseLowPrecedenceOperators() {
@@ -115,7 +115,7 @@ Node* Parser::parseLowPrecedenceOperators() {
         left = new BinaryNode(left, op, right);
     }
 
-    return left;
+    return create (left);
 }
 
 Node* Parser::parseMediumPrecedenceOperators() {
@@ -128,7 +128,7 @@ Node* Parser::parseMediumPrecedenceOperators() {
         left = new BinaryNode(left, op, right);
     }
 
-    return left;
+    return create (left);
 }
 
 Node* Parser::parseHighPprecedenceOperators() {
@@ -137,10 +137,10 @@ Node* Parser::parseHighPprecedenceOperators() {
     if (curToken.type == TokenEnum::POW) {
         advance();
         Node* right = parseHighPprecedenceOperators();
-        return new BinaryNode(left, TokenEnum::POW, right);
+        return create(new BinaryNode(left, TokenEnum::POW, right));
     }
 
-    return left;
+    return create(left);
 }
 
 Node* Parser::parseHighestPrecedenceOperators() {
@@ -150,10 +150,10 @@ Node* Parser::parseHighestPrecedenceOperators() {
         if (curToken.type == TokenEnum::RPAREN) {
             advance(); // ')'
         }
-        return expr;
+        return create(expr);
     }
 
-    return parseValue();
+    return create(parseValue());
 }
 
 std::vector<Node*> Parser::parse() {
@@ -171,4 +171,10 @@ std::vector<Node*> Parser::parse() {
     }
 
     return statement;
+}
+
+Parser::~Parser() {
+    for (size_t i = 0; i < allocatedNodes.size(); i++) {
+        delete allocatedNodes[i];
+    }
 }
